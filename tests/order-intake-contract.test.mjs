@@ -20,11 +20,25 @@ test("public order form does not expose direct crypto payment instructions", () 
   assert.match(html, /لا ترسل أي دفعة قبل استلام عرض وفاتورة/);
 });
 
-test("form uses global market options and supported package codes", () => {
+test("form uses global market options and offers only the defined pilot package", () => {
   assert.match(html, /value="Global"/);
-  for (const code of ["starter", "growth", "pro", "export", "starter_maintenance"]) {
-    assert.match(html, new RegExp('value="' + code + '"'));
+  assert.match(html, /value="starter"/);
+  for (const code of ["growth", "pro", "export", "starter_maintenance"]) {
+    assert.doesNotMatch(html, new RegExp('value="' + code + '"'));
   }
+});
+
+test("pilot scope, booking dependency, and delivery conditions are explicit", async () => {
+  const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const about = await readFile(new URL("../about.html", import.meta.url), "utf8");
+  const how = await readFile(new URL("../how.html", import.meta.url), "utf8");
+  assert.match(home, /Pilot price:[\s\S]*Starter \$29/);
+  assert.match(about, /5 تصاميم لوسائل التواصل/);
+  assert.match(about, /رابط حجز/);
+  assert.doesNotMatch(about, /Grok|Powered by Grok/i);
+  assert.match(html, /لا يشمل اشتراكات Calendly/);
+  assert.match(how, /هدف الباقة التجريبية 72 ساعة/);
+  assert.match(how, /تاريخ التسليم الملزم/);
 });
 
 test("malformed Supabase key configuration fails closed without uncaught JSON parsing", async () => {
