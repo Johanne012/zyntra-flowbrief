@@ -17,14 +17,28 @@ test("form has a honeypot and accessible response status", () => {
 test("public order form does not expose direct crypto payment instructions", () => {
   assert.doesNotMatch(html, /bc1q[a-z0-9]{20,}/i);
   assert.doesNotMatch(html, /name="txid"/i);
-  assert.match(html, /لا ترسل أي دفعة قبل استلام عرض وفاتورة/);
+  assert.match(html, /لا تدفع قبل استلام فاتورة وتعليمات دفع رسمية/);
 });
 
-test("form uses global market options and supported package codes", () => {
+test("public service form exposes only the defined Starter scope", () => {
   assert.match(html, /value="Global"/);
-  for (const code of ["starter", "growth", "pro", "export", "starter_maintenance"]) {
-    assert.match(html, new RegExp('value="' + code + '"'));
+  assert.match(html, /value="starter"/);
+  for (const code of ["growth", "pro", "export", "starter_maintenance"]) {
+    assert.doesNotMatch(html, new RegExp('value="' + code + '"'));
   }
+  assert.match(html, /شعار \+ 5 تصاميم \+ إعداد رابط حجز/);
+});
+
+test("public service scope is stated without pilot or unsupported timing claims", async () => {
+  const home = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const about = await readFile(new URL("../about.html", import.meta.url), "utf8");
+  const how = await readFile(new URL("../how.html", import.meta.url), "utf8");
+  assert.match(home, /Starter — خدمة إطلاق الأعمال/);
+  assert.match(about, /5 تصاميم ثابتة/);
+  assert.match(about, /رابط حجز/);
+  assert.doesNotMatch(about, /Grok|Powered by Grok|piloting/i);
+  assert.match(html, /تُحدد الأسعار والموعد النهائي في العرض المكتوب/);
+  assert.doesNotMatch(home + about + how + html, /Pilot|pilot|الباقة التجريبية|72 ساعة|first 5 clients/i);
 });
 
 test("malformed Supabase key configuration fails closed without uncaught JSON parsing", async () => {
