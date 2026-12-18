@@ -17,7 +17,7 @@ test("form has a honeypot and accessible response status", () => {
 test("public order form does not expose direct crypto payment instructions", () => {
   assert.doesNotMatch(html, /bc1q[a-z0-9]{20,}/i);
   assert.doesNotMatch(html, /name="txid"/i);
-  assert.match(html, /لا تدفع قبل استلام عرض وفاتورة/);
+  assert.match(html, /لا تدفع قبل استلام فاتورة وتعليمات دفع رسمية/);
 });
 
 test("public service form exposes only the defined Starter scope", () => {
